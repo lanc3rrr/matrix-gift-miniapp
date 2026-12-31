@@ -45,38 +45,30 @@ button:disabled{opacity:.5}
 .petals{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .petal{position:absolute;top:-30px;color:#ff7798;animation:fall linear forwards;text-shadow:0 0 12px #ff477d}
 
-/* Финальное сердце */
+/* Финальное 3D-сердце */
 #finalHeart{
  display:none;
- margin:35px auto 20px;
- padding:20px 5px;
+ width:100%;
+ margin:30px auto 20px;
+ padding:10px 0 20px;
  animation:appear 1.2s ease both;
+ overflow:hidden;
 }
 
-#heartArt{
- font-family:monospace;
- font-size:clamp(9px,2.7vw,14px);
- line-height:1.05;
- font-weight:bold;
- white-space:pre;
- display:inline-block;
- transform-style:preserve-3d;
- animation:heartSpin 12s linear infinite;
- filter:drop-shadow(0 0 12px #ff6aab);
-}
-
-.heart-char{
- display:inline-block;
- animation:charGlow 1.8s ease-in-out infinite alternate;
- text-shadow:0 0 7px currentColor,0 0 16px currentColor;
- will-change:transform,opacity,filter;
+#heart3d{
+ display:block;
+ width:100%;
+ height:390px;
+ max-width:390px;
+ margin:0 auto;
+ filter:drop-shadow(0 0 12px #ff4c9a);
 }
 
 #finalHeart h2{
  color:#ffc2d6;
  text-shadow:0 0 18px #ff4d91;
  font-size:23px;
- margin-top:25px;
+ margin-top:12px;
 }
 #finalHeart p{
  color:#c5e8ce;
@@ -93,27 +85,11 @@ button:disabled{opacity:.5}
 @keyframes appear{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
 
-@keyframes heartSpin{
- from{transform:perspective(700px) rotateY(0deg)}
- to{transform:perspective(700px) rotateY(360deg)}
+@media(max-width:400px){
+ #heart3d{height:330px}
 }
-
-@keyframes charGlow{
- 0%{
-  opacity:.35;
-  transform:scale(.75) translateY(2px);
-  filter:hue-rotate(0deg) brightness(.8);
- }
- 50%{
-  opacity:1;
-  transform:scale(1.3) translateY(-2px);
-  filter:hue-rotate(100deg) brightness(1.7);
- }
- 100%{
-  opacity:.7;
-  transform:scale(.9) translateY(1px);
-  filter:hue-rotate(220deg) brightness(1.2);
- }
+@media(prefers-reduced-motion:reduce){
+ .heart,.final-symbols{animation:none}
 }
 </style>
 </head>
@@ -171,7 +147,7 @@ button:disabled{opacity:.5}
   <div id="galleryError"></div>
 
   <div id="finalHeart">
-   <pre id="heartArt"></pre>
+   <canvas id="heart3d"></canvas>
    <h2>Ты — моё самое красивое счастье ❤️</h2>
    <p>Среди миллионов символов моё сердце выбрало именно тебя.</p>
    <div class="final-symbols">💚 💗 💚</div>
@@ -284,33 +260,207 @@ async function loadGift(){
  }
 }
 
-/* Создание анимированного сердца */
-function createSymbolHeart(){
- const symbols=["♥","♡","ღ","✦","·","*","❤","✧"];
- const colors=["#8dffad","#ff8eb5","#ffffff","#7affd4","#ffb5d5"];
- let art="";
+/* Создание объёмного сердца из частиц */
+const heartCanvas=document.getElementById("heart3d");
+const hctx=heartCanvas.getContext("2d");
 
- for(let y=1.3;y>=-1.3;y-=0.105){
-  let line="";
-  for(let x=-1.5;x<=1.5;x+=0.075){
-   const a=x*x+y*y-1;
+let heartParticles=[];
+let heartAnimation=null;
+let heartStart=0;
+let heartWidth=0;
+let heartHeight=0;
 
-   if(a*a*a-x*x*y*y*y<=0){
-    const symbol=symbols[Math.floor(Math.random()*symbols.length)];
-    const color=colors[Math.floor(Math.random()*colors.length)];
-    const delay=(Math.random()*2.5).toFixed(2);
+function makeHeartParticles(){
+ heartParticles=[];
 
-    line+=`<span class="heart-char" style="color:${color};animation-delay:${delay}s">${symbol}</span>`;
-   }else{
-    line+="&nbsp;";
-   }
-  }
-  art+=line+"<br>";
+ const colors=["#ff4c9a","#ff83bd","#ffb5d5","#ffffff","#45ff9b","#9affbd","#d4ffe0"];
+ const count=1500;
+
+ for(let i=0;i<count;i++){
+  // Заполняем объёмную форму сердца
+  const t=Math.random()*Math.PI*2;
+  const r=Math.sqrt(Math.random());
+
+  const x=16*Math.pow(Math.sin(t),3)*r;
+  const y=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*r;
+
+  // Толщина сердца создаёт эффект объёма
+  const depth=(Math.random()-.5)*8*Math.sqrt(1-r*r);
+
+  heartParticles.push({
+   x:x/17,
+   y:y/17,
+   z:depth/17,
+   size:.5+Math.random()*1.5,
+   color:colors[Math.floor(Math.random()*colors.length)],
+   phase:Math.random()*Math.PI*2,
+   speed:.7+Math.random()*2
+  });
  }
-
- document.getElementById("heartArt").innerHTML=art;
 }
 
+function resizeHeart(){
+ const rect=heartCanvas.getBoundingClientRect();
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+
+ heartWidth=rect.width;
+ heartHeight=rect.height;
+
+ heartCanvas.width=Math.round(rect.width*dpr);
+ heartCanvas.height=Math.round(rect.height*dpr);
+
+ hctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function drawHeart(time){
+ if(document.getElementById("finalHeart").style.display==="none"){
+  heartAnimation=null;
+  return;
+ }
+
+ const w=heartWidth;
+ const h=heartHeight;
+ const cx=w/2;
+ const cy=h/2+3;
+
+ hctx.clearRect(0,0,w,h);
+
+ const seconds=time/1000;
+
+ // Плавное вращение в трёхмерном пространстве
+ const rotateY=seconds*.48;
+ const rotateX=Math.sin(seconds*.55)*.22;
+ const rotateZ=Math.sin(seconds*.3)*.07;
+
+ const cosY=Math.cos(rotateY);
+ const sinY=Math.sin(rotateY);
+ const cosX=Math.cos(rotateX);
+ const sinX=Math.sin(rotateX);
+ const cosZ=Math.cos(rotateZ);
+ const sinZ=Math.sin(rotateZ);
+
+ const scale=Math.min(w*.36,h*.34);
+
+ const projected=[];
+
+ for(const p of heartParticles){
+  let x=p.x;
+  let y=-p.y;
+  let z=p.z;
+
+  // Поворот вокруг оси Y
+  let nx=x*cosY-z*sinY;
+  let nz=x*sinY+z*cosY;
+  x=nx;
+  z=nz;
+
+  // Поворот вокруг оси X
+  let ny=y*cosX-z*sinX;
+  nz=y*sinX+z*cosX;
+  y=ny;
+  z=nz;
+
+  // Небольшой наклон вокруг оси Z
+  nx=x*cosZ-y*sinZ;
+  ny=x*sinZ+y*cosZ;
+  x=nx;
+  y=ny;
+
+  const perspective=3.2/(3.2+z*.35);
+  const px=cx+x*scale*perspective;
+  const py=cy+y*scale*perspective;
+  const pulse=.75+.25*Math.sin(seconds*p.speed+p.phase);
+
+  projected.push({
+   x:px,
+   y:py,
+   z,
+   size:p.size*pulse*perspective,
+   color:p.color,
+   alpha:.65+.35*pulse
+  });
+ }
+
+ // Дальние частицы рисуем первыми
+ projected.sort((a,b)=>a.z-b.z);
+
+ for(const p of projected){
+  hctx.globalAlpha=p.alpha;
+  hctx.fillStyle=p.color;
+  hctx.shadowBlur=8;
+  hctx.shadowColor=p.color;
+
+  hctx.beginPath();
+  hctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+  hctx.fill();
+ }
+
+ hctx.globalAlpha=1;
+ hctx.shadowBlur=0;
+
+ // Вращающиеся световые кольца
+ function drawRing(angle,rx,ry,color,lineWidth){
+  hctx.save();
+  hctx.translate(cx,cy+scale*.12);
+  hctx.rotate(angle);
+
+  hctx.beginPath();
+  hctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);
+
+  hctx.strokeStyle=color;
+  hctx.lineWidth=lineWidth;
+  hctx.shadowColor=color;
+  hctx.shadowBlur=15;
+  hctx.globalAlpha=.85;
+  hctx.stroke();
+
+  // Светящиеся точки на кольце
+  for(let i=0;i<5;i++){
+   const a=seconds*1.5+i*Math.PI*2/5;
+   const px=Math.cos(a)*rx;
+   const py=Math.sin(a)*ry;
+
+   hctx.beginPath();
+   hctx.arc(px,py,2.2,0,Math.PI*2);
+   hctx.fillStyle=color;
+   hctx.fill();
+  }
+
+  hctx.restore();
+ }
+
+ drawRing(seconds*.8,w*.42,scale*.37,"#ff65b5",1.3);
+ drawRing(-seconds*.65,w*.37,scale*.27,"#62ffad",1.1);
+
+ // Мерцающее сияние под сердцем
+ const glow=hctx.createRadialGradient(cx,cy+scale*.8,1,cx,cy+scale*.8,scale*.45);
+ glow.addColorStop(0,"rgba(255,80,170,.28)");
+ glow.addColorStop(1,"rgba(255,80,170,0)");
+
+ hctx.fillStyle=glow;
+ hctx.fillRect(0,0,w,h);
+
+ hctx.globalAlpha=1;
+ hctx.shadowBlur=0;
+
+ heartAnimation=requestAnimationFrame(drawHeart);
+}
+
+function startHeartAnimation(){
+ if(heartAnimation)return;
+
+ resizeHeart();
+ heartStart=performance.now();
+ heartAnimation=requestAnimationFrame(drawHeart);
+}
+
+addEventListener("resize",()=>{
+ if(document.getElementById("finalHeart").style.display!=="none"){
+  resizeHeart();
+ }
+});
+
+/* Появление финального сердца */
 function showFinalHeart(){
  document.querySelector(".photo-frame").style.display="none";
  document.getElementById("photoCounter").style.display="none";
@@ -321,17 +471,19 @@ function showFinalHeart(){
  const final=document.getElementById("finalHeart");
  final.style.display="block";
 
- createSymbolHeart();
+ makeHeartParticles();
 
  final.scrollIntoView({
   behavior:"smooth",
   block:"center"
  });
 
- for(let i=0;i<35;i++){
+ setTimeout(startHeartAnimation,500);
+
+ for(let i=0;i<45;i++){
   const p=document.createElement("span");
   p.className="petal";
-  p.textContent=["♥","♡","✿","ღ"][Math.floor(Math.random()*4)];
+  p.textContent=["♥","♡","✿","ღ","💗"][Math.floor(Math.random()*5)];
   p.style.left=Math.random()*100+"%";
   p.style.animationDuration=(4+Math.random()*5)+"s";
   p.style.fontSize=(14+Math.random()*20)+"px";
