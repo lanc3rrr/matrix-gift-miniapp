@@ -5,35 +5,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050908">
-<title>Matrix Gift 💚</title>
+<title>SHOOKEZ GROZNYJ 💚</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#030806;color:#effff2;font-family:Arial,sans-serif;overflow:hidden}
-#rain{position:fixed;inset:0;width:100%;height:100%;opacity:.5;z-index:0}
+body{margin:0;min-height:100vh;background:#030806;color:#effff2;font-family:Arial,sans-serif;overflow-x:hidden}
+#rain{position:fixed;inset:0;width:100%;height:100%;opacity:.5;z-index:0;pointer-events:none}
 .glow{position:fixed;width:75vw;height:75vw;max-width:520px;max-height:520px;border-radius:50%;background:radial-gradient(circle,rgba(26,255,112,.16),transparent 68%);left:50%;top:38%;transform:translate(-50%,-50%);z-index:0;pointer-events:none}
-main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px;text-align:center}
+main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;text-align:center}
 .tag{font-size:11px;letter-spacing:4px;color:#75ff9e;border:1px solid #236b3c;border-radius:30px;padding:9px 14px;background:#07170eaa}
 h1{font-size:clamp(34px,10vw,54px);line-height:1.05;margin:24px 0 12px;color:#baffc9;text-shadow:0 0 22px #36ff77aa}
 .sub{color:#b5cbb9;line-height:1.6;font-size:15px;max-width:330px}
 .heart{font-size:76px;margin:20px 0;filter:drop-shadow(0 0 18px #42ff8b);animation:pulse 1.8s infinite}
-button{border:1px solid #4dff8a;background:linear-gradient(135deg,#164b2b,#092515);color:#eaffef;border-radius:16px;padding:16px 24px;font-size:16px;font-weight:bold;box-shadow:0 0 25px #20ff6930;cursor:pointer;margin-top:12px}
+button{border:1px solid #4dff8a;background:linear-gradient(135deg,#164b2b,#092515);color:#eaffef;border-radius:16px;padding:15px 20px;font-size:15px;font-weight:bold;box-shadow:0 0 25px #20ff6930;cursor:pointer;margin-top:12px}
 button:disabled{opacity:.5}
 .hint{font-size:11px;color:#789b81;margin-top:20px;letter-spacing:2px}
-#letter{display:none;width:min(100%,390px);animation:appear .8s ease both}
+#letter{display:none;width:min(100%,390px);animation:appear .8s ease both;margin:auto}
 .envelope{font-size:76px;filter:drop-shadow(0 0 18px #ff5b83);margin:8px}
 .paper{background:linear-gradient(145deg,#fff8e9,#e9f8e9);color:#173321;border-radius:20px;padding:25px 22px;text-align:left;box-shadow:0 12px 50px #0009;border:1px solid #b5e7bf}
 .paper h2{text-align:center;color:#176b39;margin:0 0 18px;font-size:25px}
 .paper p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:16px;margin:0}
 .signature{text-align:center;color:#25864a;margin-top:20px;font-size:13px}
+
+#gallery{display:none;width:min(100%,390px);margin:24px auto 10px;animation:appear .6s ease both}
+.gallery-title{color:#baffc9;font-size:24px;margin:0 0 8px;text-shadow:0 0 15px #36ff77aa}
+.gallery-sub{font-size:13px;color:#9eb9a4;margin-bottom:16px}
+.photo-frame{width:100%;aspect-ratio:4/5;background:#0b1c11;border:1px solid #286a40;border-radius:20px;overflow:hidden;box-shadow:0 0 30px #20ff6925;display:flex;align-items:center;justify-content:center}
+.photo-frame img{width:100%;height:100%;object-fit:contain}
+.photo-counter{color:#a7dcb4;font-size:13px;margin:12px 0}
+.gallery-controls{display:flex;justify-content:center;gap:12px}
+.gallery-controls button{min-width:105px;margin-top:4px}
+.music-box{border:1px solid #286a40;background:#07170e;border-radius:17px;padding:15px;margin-top:20px}
+.music-title{color:#baffc9;font-weight:bold;margin-bottom:5px}
+.music-caption{font-size:12px;color:#8dbb98}
+.music-box button{width:100%;margin-top:12px}
+#galleryError{font-size:13px;color:#ff9eaa;margin-top:12px;line-height:1.5}
+#error{color:#ff9eaa;font-size:14px;max-width:310px;line-height:1.5;margin-top:15px}
 .petals{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .petal{position:absolute;top:-30px;color:#ff7798;animation:fall linear forwards;text-shadow:0 0 12px #ff477d}
-#error{color:#ff9eaa;font-size:14px;max-width:310px;line-height:1.5;margin-top:15px}
 @keyframes pulse{50%{transform:scale(1.12)}}
 @keyframes appear{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
 </style>
 </head>
+
 <body>
 <canvas id="rain"></canvas>
 <div class="glow"></div>
@@ -41,30 +57,60 @@ button:disabled{opacity:.5}
 
 <main>
 <div id="intro">
-<div class="tag">MATRIX GIFT STUDIO</div>
-<div class="heart">💚</div>
-<h1 id="greeting">Загружаем...</h1>
-<div class="sub" id="description">Готовим для тебя особенное послание.</div>
-<button id="open" disabled>💌 Открыть письмо</button>
-<div id="error"></div>
-<div class="hint">A LITTLE SURPRISE FOR YOU</div>
+ <div class="tag">SHOOKEZ GROZNYJ</div>
+ <div class="heart">💚</div>
+ <h1 id="greeting">Загружаем...</h1>
+ <div class="sub" id="description">Готовим для тебя особенное послание.</div>
+ <button id="open" disabled>💌 Открыть письмо</button>
+ <div id="error"></div>
+ <div class="hint">A LITTLE SURPRISE FOR YOU</div>
 </div>
 
 <section id="letter">
-<div class="envelope">💌</div>
-<div class="paper">
-<h2 id="letterTitle">Для тебя</h2>
-<p id="letterText"></p>
-<div class="signature">С теплом и любовью 💚</div>
-</div>
+ <div class="envelope">💌</div>
+ <div class="paper">
+  <h2 id="letterTitle">Для тебя</h2>
+  <p id="letterText"></p>
+  <div class="signature">С теплом и любовью 💚</div>
+ </div>
+
+ <button id="showGallery" style="width:100%;margin-top:22px">
+  📸 Посмотреть наши фотографии
+ </button>
+
+ <section id="gallery">
+  <h2 class="gallery-title">Наши воспоминания 💚</h2>
+  <div class="gallery-sub">Каждый снимок хранит частичку нашей истории</div>
+
+  <div class="photo-frame">
+   <img id="galleryImage" alt="Фотография из открытки">
+  </div>
+
+  <div class="photo-counter" id="photoCounter"></div>
+
+  <div class="gallery-controls">
+   <button id="prevPhoto">← Назад</button>
+   <button id="nextPhoto">Вперёд →</button>
+  </div>
+
+  <div class="music-box">
+   <div class="music-title">🎵 Наша особенная музыка</div>
+   <div class="music-caption">Включи музыку и наслаждайся моментом</div>
+   <audio id="music" preload="none" loop></audio>
+   <button id="musicButton">▶ Включить музыку</button>
+  </div>
+
+  <div id="galleryError"></div>
+ </section>
 </section>
 </main>
 
 <script>
 const SUPABASE_URL = "https://ouumkpwfnkosflplbnad.supabase.co";
-
-// ВСТАВЬ СЮДА СВОЙ PUBLISHABLE KEY:
 const SUPABASE_KEY = "sb_publishable_7bFqYtGNYPiwHQ0t0gXcuw_1AF6kh6L";
+
+// Музыкальный файл: assets/romantic.mp3
+const MUSIC_URL = "./assets/romantic.mp3";
 
 const tg = window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
@@ -98,6 +144,9 @@ function draw(){
 }
 draw();
 
+let giftPhotos=[];
+let currentPhoto=0;
+
 async function loadGift(){
  const error=document.getElementById("error");
  const button=document.getElementById("open");
@@ -114,10 +163,6 @@ async function loadGift(){
 
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(startParam)){
    throw new Error("Некорректный ID открытки.");
-  }
-
-  if(SUPABASE_KEY==="ВСТАВЬ_СЮДА_PUBLISHABLE_KEY"){
-   throw new Error("Не добавлен Publishable key Supabase.");
   }
 
   const response=await fetch(
@@ -144,22 +189,48 @@ async function loadGift(){
    throw new Error("Открытка не найдена.");
   }
 
-  const name=data.recipient;
-  const message=data.message;
-
-  document.getElementById("greeting").textContent=name+", для тебя";
-  document.getElementById("letterTitle").textContent=name;
-  document.getElementById("letterText").textContent=message;
+  document.getElementById("greeting").textContent=data.recipient+", для тебя";
+  document.getElementById("letterTitle").textContent=data.recipient;
+  document.getElementById("letterText").textContent=data.message;
   document.getElementById("description").textContent=
    "Среди миллионов символов есть одно послание, которое предназначено именно тебе.";
 
+  giftPhotos=Array.isArray(data.photos)?data.photos:[];
+
+  if(giftPhotos.length===0){
+   document.getElementById("showGallery").style.display="none";
+  }
+
   button.disabled=false;
+
  }catch(e){
   console.error(e);
   error.textContent=e.message;
   document.getElementById("greeting").textContent="Упс...";
   document.getElementById("description").textContent="Не удалось загрузить послание.";
  }
+}
+
+function showPhoto(){
+ if(!giftPhotos.length)return;
+
+ const photo=giftPhotos[currentPhoto];
+ const image=document.getElementById("galleryImage");
+
+ image.onerror=()=>{
+  document.getElementById("galleryError").textContent=
+   "Не удалось загрузить фотографию. Проверь доступ к хранилищу Supabase.";
+ };
+ image.onload=()=>{
+  document.getElementById("galleryError").textContent="";
+ };
+ image.src=typeof photo==="string"?photo:photo.url;
+
+ document.getElementById("photoCounter").textContent=
+  `${currentPhoto+1} / ${giftPhotos.length}`;
+
+ document.getElementById("prevPhoto").disabled=currentPhoto===0;
+ document.getElementById("nextPhoto").disabled=currentPhoto===giftPhotos.length-1;
 }
 
 document.getElementById("open").addEventListener("click",()=>{
@@ -176,6 +247,46 @@ document.getElementById("open").addEventListener("click",()=>{
   document.getElementById("petals").appendChild(p);
   setTimeout(()=>p.remove(),9500);
  }
+});
+
+document.getElementById("showGallery").addEventListener("click",()=>{
+ const gallery=document.getElementById("gallery");
+ gallery.style.display="block";
+ document.getElementById("showGallery").style.display="none";
+ currentPhoto=0;
+ showPhoto();
+ gallery.scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+document.getElementById("prevPhoto").addEventListener("click",()=>{
+ if(currentPhoto>0){currentPhoto--;showPhoto();}
+});
+
+document.getElementById("nextPhoto").addEventListener("click",()=>{
+ if(currentPhoto<giftPhotos.length-1){currentPhoto++;showPhoto();}
+});
+
+const music=document.getElementById("music");
+const musicButton=document.getElementById("musicButton");
+music.src=MUSIC_URL;
+
+musicButton.addEventListener("click",async()=>{
+ try{
+  if(music.paused){
+   await music.play();
+   musicButton.textContent="⏸ Поставить на паузу";
+  }else{
+   music.pause();
+   musicButton.textContent="▶ Продолжить музыку";
+  }
+ }catch(e){
+  document.getElementById("galleryError").textContent=
+   "Не удалось запустить музыку. Проверь файл romantic.mp3 в папке assets.";
+ }
+});
+
+music.addEventListener("pause",()=>{
+ musicButton.textContent="▶ Продолжить музыку";
 });
 
 loadGift();
